@@ -1,0 +1,30 @@
+services:
+  prusa-osd:
+    image: prusa-osd:local
+    build: .
+    restart: unless-stopped
+    volumes:
+      - printer-settings:/data
+    environment:
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DISABLE_ADMIN_PASSWORD: ${DISABLE_ADMIN_PASSWORD:-0}
+      CAMERA_IP: ${CAMERA_IP:-}
+      CAMERA_URL: ${CAMERA_URL:-}
+      PRINTER_IP: ${PRINTER_IP:-}
+      PRUSALINK_URL: ${PRUSALINK_URL:-}
+      PRUSALINK_USER: ${PRUSALINK_USER:-}
+      PRUSALINK_PASSWORD: ${PRUSALINK_PASSWORD:-}
+      PRUSALINK_API_KEY: ${PRUSALINK_API_KEY:-}
+      SERVER_IP: ${SERVER_IP:-127.0.0.1}
+      VIDEO_PROFILE: ${VIDEO_PROFILE:-}
+      WIDTH: ${WIDTH:-}
+      HEIGHT: ${HEIGHT:-}
+      FPS: ${FPS:-}
+    ports:
+      - "${SERVER_IP:-127.0.0.1}:8554:8554/tcp"
+      - "${SERVER_IP:-127.0.0.1}:8889:8889/tcp"
+      - "${SERVER_IP:-127.0.0.1}:8189:8189/udp"
+
+volumes:
+  printer-settings:
+    name: prusa-osd-settings

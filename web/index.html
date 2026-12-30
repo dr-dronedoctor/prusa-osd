@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printer camera · Prusa OSD</title>
+  <link rel="stylesheet" href="/player.css">
+  <script defer src="/player.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Printer camera</h1>
+    <span id="state" role="status">Connecting</span>
+    <button id="settings" aria-controls="panel" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>
+      Settings
+    </button>
+  </header>
+  <main>
+    <section class="screen" aria-label="Live camera">
+      <video autoplay muted playsinline controls aria-label="Printer video with status overlay" hidden></video>
+      <div id="notice">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 15V8h8m22 0h8v7m0 18v7h-8m-22 0H5v-7"/><rect x="12" y="16" width="17" height="16" rx="2"/><path d="M29 21l7-4v14l-7-4"/></svg>
+        <h2 id="noticeTitle">Connecting to camera</h2>
+        <p id="noticeText">Waiting for the first video frame…</p>
+      </div>
+    </section>
+    <aside id="panel" aria-labelledby="panelTitle" hidden>
+      <div class="heading">
+        <h2 id="panelTitle">Printer settings</h2>
+        <button id="close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <form id="login" autocomplete="off" hidden>
+        <p>Use the admin password set in Docker. If you haven’t set one, use the latest code from the container’s startup log.</p>
+        <label>Admin code or password<input id="code" type="password" required autocomplete="off" spellcheck="false"></label>
+        <button class="primary" type="submit">Unlock settings</button>
+      </form>
+      <form id="edit" autocomplete="off" hidden>
+        <small id="openAccess" hidden>Admin password disabled. Anyone who can reach this page can edit settings.</small>
+        <small id="managed" hidden></small>
+        <fieldset>
+          <legend>PrusaLink</legend>
+          <label>Printer IP<input id="printer" type="text" inputmode="decimal" required placeholder="192.168.1.52" spellcheck="false" autocomplete="off"></label>
+          <label>Authentication<select id="auth"><option value="key">API key</option><option value="digest">Username and password</option></select></label>
+          <label>API key<input id="key" type="password" autocomplete="new-password" spellcheck="false"></label>
+          <label hidden>Username<input id="user" placeholder="maker" autocapitalize="none" spellcheck="false"></label>
+          <label hidden>Password<input id="password" type="password" autocomplete="new-password"></label>
+          <button id="test" type="button">Test connection</button>
+          <p id="testResult" role="status" hidden></p>
+        </fieldset>
+        <fieldset>
+          <legend>Camera &amp; video</legend>
+          <label>Camera IP<input id="camera" type="text" inputmode="decimal" required placeholder="192.168.1.53" spellcheck="false" autocomplete="off" aria-describedby="cameraHint"></label>
+          <small id="cameraHint">Enable local RTSP streaming on the camera.</small>
+          <label>Video profile<select id="profile"><option value="standard">Standard · 720p / 15 fps</option><option value="pi">Raspberry Pi · 540p / 10 fps</option></select></label>
+          <details>
+            <summary>Override video size and frame rate</summary>
+            <div class="dimensions">
+              <label>Width<input id="width" type="number" min="320" max="3840" step="2" inputmode="numeric"></label>
+              <label>Height<input id="height" type="number" min="180" max="2160" step="2" inputmode="numeric"></label>
+              <label>FPS<input id="fps" type="number" min="1" max="60" inputmode="numeric"></label>
+            </div>
+            <small>Clear a value to use the profile default.</small>
+          </details>
+        </fieldset>
+        <div class="actions">
+          <button class="primary" type="submit">Save and apply</button>
+          <button id="lock" type="button">Lock</button>
+        </div>
+      </form>
+      <p id="result" role="status" hidden></p>
+    </aside>
+  </main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+services:
+  prusa-osd:
+    environment:
+      INDX_METRICS: "1"
+      INDX_MAC: ${INDX_MAC:-}
+    ports:
+      - "${INDX_METRICS_IP:-${SERVER_IP:-127.0.0.1}}:8514:8514/udp"
