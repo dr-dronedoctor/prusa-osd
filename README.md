@@ -2,9 +2,7 @@
 
 Add live print status to an RTSP camera feed. Prusa OSD reads [PrusaLink](https://github.com/prusa3d/Prusa-Link-Web), draws the readings along the bottom of the picture, and serves the result over **WebRTC** and **RTSP**.
 
-```text
-PRINTING  42%  •  1h 18m left    T2 215°C  •  Bed 60°C
-```
+![Prusa OSD live camera view showing a print at 15% with 2h 36m left, a 250°C nozzle and a 90°C bed](docs/prusa-osd.jpg)
 
 One Docker container runs the whole service. FFmpeg encodes the overlay into a single H.264 stream, and [MediaMTX](https://mediamtx.org/) shares it across viewers. The original camera feed stays available. The service is video-only and does not record footage or control the printer.
 
@@ -54,7 +52,7 @@ docker logs prusa-osd 2>&1 | grep 'Settings admin code:' | tail -n 1
 1. If prompted, enter the password or generated code and select **Unlock settings**.
 2. In **Printer IP**, enter the IPv4 address shown by PrusaLink, such as `192.168.1.52`. Choose **API key** or **Username and password** and enter the printer's local credentials. The default username is `maker`.
 3. Select **Test connection**. This checks PrusaLink without saving anything. A successful check shows the printer's current state.
-4. In **Camera IP**, enter the camera's IPv4 address, such as `192.168.1.53`. Enable local RTSP streaming on the [Buddy3D camera](https://help.prusa3d.com/article/buddy3d-camera_821264).
+4. In **Camera IP**, enter the camera's IPv4 address, such as `192.168.1.53`. For a [Buddy3D camera](https://help.prusa3d.com/article/buddy3d-camera_821264), **set the camera's streaming mode to RTSP in Prusa Connect**. Prusa OSD requires an RTSP camera feed. Its browser player still uses WebRTC.
 5. Choose a **Video profile** and select **Save and apply**. The first frame can take a few seconds to arrive.
 
 Both IP fields take **just the address**. The server uses `http://<printer-ip>/api/v1/status` and `rtsp://<camera-ip>/live` (port 554). Use [environment settings](#environment-settings) for cameras that need a login, another path or a custom port.
@@ -167,7 +165,7 @@ Use `docker compose logs prusa-osd` to find a generated admin code and `docker c
 | --- | --- |
 | Settings won't unlock | Use `ADMIN_PASSWORD` if set, otherwise use the latest startup code for the running container. Your PrusaLink credentials are separate. |
 | **Printer status unavailable** | Run **Test connection**. Check the printer IP, local credentials and network access from Docker. |
-| **Waiting for camera** | Test the original camera feed in VLC over TCP. Check that local RTSP is enabled and that the path is correct. Failed video processes retry with delays up to 30 seconds. |
+| **Waiting for camera** | If the camera is set to WebRTC in Prusa Connect, switch it to **RTSP**. Check the stream path and test the camera feed in VLC over TCP. Prusa OSD retries automatically with delays up to 30 seconds. |
 | RTSP works but the browser shows no video | Check UDP 8189 and make sure `SERVER_IP` matches the host address the browser can reach. WebRTC connects directly to that address. |
 | Changes to `.env` have no effect | Recreate the container with `--env-file .env`, or rerun `docker compose up -d`. Verify the field appears as **Managed by Docker**. |
 
